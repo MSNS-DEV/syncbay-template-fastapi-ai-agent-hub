@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Chat with your documents using any OpenAI-compatible LLM.">
+  <title>AI Agent Hub</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/theme.js"></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-row">
+      <a class="brand" href="/" aria-label="Home">
+        <img class="brand-logo" id="brand-logo" alt="" width="28" height="28" hidden>
+        <span class="brand-mark" id="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name" id="brand-name">Syncbay</span>
+        <span class="brand-sub">AI Agent Hub</span>
+      </a>
+      <nav class="header-actions" aria-label="Account">
+        <a class="link-quiet hide-sm" href="/docs">API docs</a>
+        <button type="button" class="btn btn-ghost" id="theme-toggle" aria-pressed="false">
+          <span class="theme-icon" aria-hidden="true"></span>
+          <span id="theme-label">Dark mode</span>
+        </button>
+        <span class="user-chip hide-sm" id="user-chip" hidden></span>
+        <button type="button" class="btn btn-ghost" id="logout" hidden>Log out</button>
+      </nav>
+    </div>
+  </header>
+
+  <div id="llm-banner" class="banner" role="alert" hidden>
+    <strong id="llm-banner-title">No language model configured.</strong>
+    <span id="llm-banner-text"></span>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <section id="auth-view" class="auth" aria-labelledby="auth-title" hidden>
+      <div class="auth-intro">
+        <h1 id="auth-title">Chat with your documents</h1>
+        <p class="lead">Upload Markdown, text or PDF files and ask questions. Answers stream in
+          token by token from any OpenAI-compatible model and cite the passages they come from.</p>
+        <ul class="feature-list">
+          <li>Retrieval over PostgreSQL + pgvector</li>
+          <li>Streaming answers with cited sources</li>
+          <li>OpenAI, Groq, Together, Ollama &hellip;</li>
+        </ul>
+      </div>
+      <div class="card auth-card">
+        <div class="tabs" role="tablist" aria-label="Account">
+          <button type="button" role="tab" id="tab-login" aria-controls="login-form"
+            aria-selected="true" class="tab">Log in</button>
+          <button type="button" role="tab" id="tab-register" aria-controls="register-form"
+            aria-selected="false" class="tab" tabindex="-1">Create account</button>
+        </div>
+        <form id="login-form" class="form" role="tabpanel" aria-labelledby="tab-login" novalidate>
+          <div class="field">
+            <label for="login-email">Email</label>
+            <input id="login-email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password"
+              autocomplete="current-password" required>
+          </div>
+          <p class="form-error" id="login-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary">Log in</button>
+        </form>
+        <form id="register-form" class="form" role="tabpanel" aria-labelledby="tab-register"
+          novalidate hidden>
+          <div class="field">
+            <label for="register-name">Display name</label>
+            <input id="register-name" name="display_name" autocomplete="nickname" maxlength="80">
+          </div>
+          <div class="field">
+            <label for="register-email">Email</label>
+            <input id="register-email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="register-password">Password</label>
+            <input id="register-password" name="password" type="password"
+              autocomplete="new-password" minlength="10" maxlength="128" required
+              aria-describedby="register-password-hint">
+            <small id="register-password-hint" class="hint">At least 10 characters.</small>
+          </div>
+          <p class="form-error" id="register-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary">Create account</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="app-view" class="workspace" hidden>
+      <aside class="sidebar" aria-label="Documents and chats">
+        <section class="panel" aria-labelledby="docs-title">
+          <div class="panel-head">
+            <h2 id="docs-title">Documents</h2>
+            <span class="count" id="doc-count"></span>
+          </div>
+          <form id="upload-form" class="upload" novalidate>
+            <label class="dropzone" for="upload-input" id="dropzone">
+              <span class="dropzone-title">Upload a document</span>
+              <span class="hint" id="upload-hint">.md, .txt or .pdf</span>
+            </label>
+            <input id="upload-input" name="file" type="file" class="visually-hidden"
+              accept=".md,.markdown,.txt,.pdf,text/markdown,text/plain,application/pdf">
+            <p class="form-error" id="upload-error" role="alert"></p>
+          </form>
+          <ul class="doc-list" id="doc-list" aria-live="polite"></ul>
+          <p class="empty" id="doc-empty" hidden>No documents yet. Upload one to start.</p>
+        </section>
+        <section class="panel" aria-labelledby="chats-title">
+          <div class="panel-head">
+            <h2 id="chats-title">Chats</h2>
+            <button type="button" class="btn btn-small" id="new-chat">New chat</button>
+          </div>
+          <ul class="chat-list" id="chat-list"></ul>
+          <p class="empty" id="chat-empty" hidden>No chats yet.</p>
+        </section>
+      </aside>
+
+      <section class="chat" aria-labelledby="chat-title">
+        <div class="chat-head">
+          <h1 id="chat-title">Ask your documents</h1>
+          <span class="model-chip" id="model-chip"></span>
+        </div>
+        <ol class="messages" id="messages" aria-live="polite" aria-label="Conversation"></ol>
+        <div class="welcome" id="welcome">
+          <p>Ask a question about your documents. Answers cite their sources; select a source
+            to read the passage it came from.</p>
+        </div>
+        <form id="ask-form" class="ask" novalidate>
+          <label for="ask-input" class="ask-label">Ask a question about your documents</label>
+          <textarea id="ask-input" name="content" rows="2" maxlength="4000" required
+            aria-describedby="ask-hint"></textarea>
+          <small id="ask-hint" class="hint ask-hint">Enter to send, Shift+Enter for a new line.</small>
+          <button type="submit" class="btn btn-primary" id="ask-send">Send</button>
+        </form>
+        <p class="form-error" id="ask-error" role="alert"></p>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Deploy on <a href="https://syncbay.app">Syncbay</a></span>
+    <span aria-hidden="true">&middot;</span>
+    <a href="/health">Health</a>
+  </footer>
+</body>
+</html>

@@ -61,7 +61,7 @@ async def upload_document(
     document = Document(
         id=uuid.uuid4(),
         user_id=user.id,
-        title=title_from(filename),
+        title=title_from(filename, extracted.text, extracted.kind),
         filename=filename,
         content_type=extracted.content_type,
         size_bytes=len(data),

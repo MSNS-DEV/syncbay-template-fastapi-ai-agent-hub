@@ -1,0 +1,57 @@
+# Test overlay: an OpenAI-compatible stub (tests/llm_stub, run from the app image with the tests
+# mounted) on 15650, the app pointed at it, a second app without a key on 15601, and Postgres on
+# loopback 15602 for the pytest integration suite.
+#   docker compose -p tpl-fastapi-ai-agent-hub -f compose.yaml -f compose.test.yaml up -d --wait
+services:
+  llm-stub:
+    image: syncbay-template-fastapi-ai-agent-hub:local
+    command: ["python", "-m", "tests.llm_stub"]
+    environment:
+      STUB_PORT: "15650"
+      STUB_API_KEY: stub-key
+      STUB_DIMENSIONS: "256"
+    volumes:
+      - ./tests:/app/tests:ro
+    ports:
+      - "127.0.0.1:15650:15650"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- --header 'Authorization: Bearer stub-key' http://127.0.0.1:15650/v1/models >/dev/null || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    environment:
+      LLM_BASE_URL: http://llm-stub:15650/v1
+      LLM_API_KEY: stub-key
+      LLM_CHAT_MODEL: stub-chat
+      LLM_EMBED_MODEL: stub-embed
+      EMBED_DIMENSIONS: "256"
+      RATE_LIMIT_AUTH_PER_MINUTE: "100"
+    depends_on:
+      llm-stub:
+        condition: service_healthy
+
+  app-nokey:
+    image: syncbay-template-fastapi-ai-agent-hub:local
+    ports:
+      - "127.0.0.1:15601:8000"
+    environment:
+      DATABASE_URL: postgresql://hub:hub@postgres:5432/hub
+      JWT_SECRET: local-dev-only-secret-change-me-0123456789abcdef
+      LLM_API_KEY: ""
+      EMBED_DIMENSIONS: "256"
+      RATE_LIMIT_AUTH_PER_MINUTE: "100"
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/health >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
+  postgres:
+    ports:
+      - "127.0.0.1:15602:5432"

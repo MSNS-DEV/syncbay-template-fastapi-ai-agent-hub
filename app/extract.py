@@ -42,7 +42,13 @@ def clean_filename(filename: str) -> str:
     return name[:255] or "document"
 
 
-def title_from(filename: str) -> str:
+def title_from(filename: str, text: str = "", kind: str = "text") -> str:
+    """The first Markdown `# heading`, else the file name without extension."""
+    if kind == "markdown":
+        for line in text.splitlines()[:50]:
+            stripped = line.strip()
+            if stripped.startswith("# ") and stripped[2:].strip():
+                return " ".join(stripped[2:].split()).strip("# ")[:200]
     stem = PurePath(filename).stem.replace("_", " ").replace("-", " ").strip()
     return (" ".join(stem.split()) or "Untitled")[:200]
 
