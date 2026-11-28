@@ -1,0 +1,9 @@
+{
+  "imageSizeMB": 133.7,
+  "unpackedSizeMB": 90.9,
+  "idleMemMB": 70.6,
+  "coldStartMs": 4285,
+  "measuredAt": "2026-11-28",
+  "dockerBaseImages": ["python:3.12-alpine3.22", "pgvector/pgvector:pg16"],
+  "notes": "imageSizeMB is `docker image inspect .Size`, which on Docker 29's containerd image store counts the compressed layers plus the unpacked snapshot; unpackedSizeMB is the unpacked root filesystem (`du -sxb /` in the image). idleMemMB is MiB from `docker stats` after 5 requests and 60 s idle (no LLM key). coldStartMs includes the first migration on an empty database."
+}
