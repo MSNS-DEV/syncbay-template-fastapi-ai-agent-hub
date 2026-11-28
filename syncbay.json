@@ -1,0 +1,26 @@
+{
+  "$schema": "https://syncbay.app/schemas/syncbay.v1.json",
+  "name": "FastAPI AI Agent Hub",
+  "slug": "fastapi-ai-agent-hub",
+  "description": "Chat with your documents (RAG): FastAPI, PostgreSQL + pgvector and any OpenAI-compatible LLM, with streamed, source-cited answers.",
+  "port": 8000,
+  "healthcheckPath": "/health",
+  "services": [
+    { "type": "postgres", "extensions": ["vector"], "env": "DATABASE_URL" }
+  ],
+  "env": [
+    { "key": "JWT_SECRET", "description": "Signing key for session tokens", "generate": "secret" },
+    { "key": "LLM_API_KEY", "description": "API key of your OpenAI-compatible provider (any value for Ollama)", "required": true, "secret": true },
+    { "key": "LLM_BASE_URL", "description": "OpenAI-compatible API base URL (Groq, Together, Ollama …)", "default": "https://api.openai.com/v1" },
+    { "key": "LLM_CHAT_MODEL", "description": "Chat model that writes the answers", "default": "gpt-4o-mini" },
+    { "key": "LLM_EMBED_MODEL", "description": "Embedding model for documents and questions", "default": "text-embedding-3-small" },
+    { "key": "EMBED_DIMENSIONS", "description": "Vector size of the embedding model (1-2000; 768 for nomic-embed-text)", "default": "1536" },
+    { "key": "EMBED_BASE_URL", "description": "Optional separate provider for embeddings (e.g. when chatting through Groq)" },
+    { "key": "EMBED_API_KEY", "description": "API key for EMBED_BASE_URL", "secret": true },
+    { "key": "TRUSTED_PROXY_HOPS", "description": "Reverse proxies that append to X-Forwarded-For (the Syncbay edge is 1)", "default": "1" },
+    { "key": "SEED_DEMO_DATA", "description": "Give every new account a short Getting started document", "default": "true" },
+    { "key": "BRAND_NAME", "description": "Name shown in the header", "default": "Syncbay" },
+    { "key": "BRAND_LOGO_URL", "description": "Optional logo image URL shown in the header" },
+    { "key": "BRAND_PRIMARY", "description": "Primary brand colour (hex)", "default": "#06b6d4" }
+  ]
+}
