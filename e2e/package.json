@@ -1,0 +1,11 @@
+{
+  "name": "syncbay-template-fastapi-ai-agent-hub-e2e",
+  "private": true,
+  "description": "Playwright end-to-end tests against the docker compose test stack",
+  "scripts": {
+    "test": "node --test --test-reporter=spec --test-concurrency=1 hub.e2e.test.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

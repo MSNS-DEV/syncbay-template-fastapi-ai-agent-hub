@@ -138,8 +138,7 @@
       $("brand-mark").hidden = true;
     }
     $("model-chip").textContent = cfg.chatModel;
-    $("upload-hint").textContent =
-      cfg.acceptedTypes.join(", ") + " · up to " + cfg.maxUploadMB + " MB";
+    $("upload-hint").textContent = ".md, .txt or .pdf \u00b7 up to " + cfg.maxUploadMB + " MB";
   }
 
   function renderLlmBanner(cfg) {
@@ -316,9 +315,11 @@
   async function loadDocs() {
     var res = await api("/api/documents");
     if (!res.ok) return;
+    var wasPending = state.pollTimer !== null;
     state.docs = res.data;
     renderDocs();
     schedulePoll();
+    if (wasPending && state.pollTimer === null) setStatus("All documents are indexed.");
   }
 
   async function uploadFile(file) {
@@ -472,6 +473,13 @@
     return li;
   }
 
+  // "Title › Section"; a Markdown H1 that repeats the title is left out of the section path.
+  function sourceLabel(s) {
+    var parts = (s.heading || "").split(" > ").filter(Boolean);
+    if (parts[0] === s.title) parts.shift();
+    return parts.length ? s.title + " \u203a " + parts.join(" \u203a ") : s.title;
+  }
+
   function renderSources(item, sources) {
     var shown = sources.filter(function (s) {
       return s.cited;
@@ -492,7 +500,7 @@
       chip.setAttribute("aria-expanded", "false");
       chip.setAttribute("aria-controls", detail.id);
       chip.append(el("span", "source-n", "[" + s.n + "]"), document.createTextNode(s.title));
-      chip.title = s.heading ? s.title + " › " + s.heading : s.title;
+      chip.title = sourceLabel(s);
       chip.addEventListener("click", function () {
         var open = chip.getAttribute("aria-expanded") === "true";
         wrap.querySelectorAll(".source-chip").forEach(function (c) {
@@ -504,7 +512,7 @@
         }
         chip.setAttribute("aria-expanded", "true");
         detail.replaceChildren();
-        var head = el("strong", "", s.title + (s.heading ? " › " + s.heading : ""));
+        var head = el("strong", "", sourceLabel(s));
         detail.append(head, el("div", "", s.snippet));
         detail.hidden = false;
       });

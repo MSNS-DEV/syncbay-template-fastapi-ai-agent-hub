@@ -108,9 +108,8 @@ async def test_upload_validation(new_user):
     assert fake.json()["detail"] == "The file is not a PDF"
     big = await user.upload("big.txt", b"a" * (5 * 1024 * 1024 + 10))
     assert big.status_code == 413
-    unauth = await httpx.AsyncClient(
-        transport=user.client._transport, base_url="http://hub.test"
-    ).post("/api/documents", files={"file": ("a.txt", b"x")})
+    async with httpx.AsyncClient(transport=user.client._transport, base_url="http://t") as anon:
+        unauth = await anon.post("/api/documents", files={"file": ("a.txt", b"x")})
     assert unauth.status_code == 401
 
 

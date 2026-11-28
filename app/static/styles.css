@@ -425,6 +425,13 @@ textarea[aria-invalid="true"] {
 .sidebar {
   display: grid;
   gap: 16px;
+  min-width: 0;
+}
+
+.sidebar > *,
+.doc,
+.chat-item {
+  min-width: 0;
 }
 
 .panel {
@@ -495,7 +502,7 @@ textarea[aria-invalid="true"] {
 
 .doc {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 2px 8px;
   padding: 8px 10px;
   border: 1px solid var(--border);
@@ -589,6 +596,7 @@ textarea[aria-invalid="true"] {
 
 /* ---- chat ---- */
 .chat {
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -764,7 +772,7 @@ textarea[aria-invalid="true"] {
 
 .ask {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 4px 10px;
   padding: 12px 16px 4px;
   border-top: 1px solid var(--border);
@@ -779,6 +787,11 @@ textarea[aria-invalid="true"] {
 
 .ask-hint {
   grid-column: 1 / -1;
+}
+
+.ask .btn {
+  align-self: stretch;
+  min-width: 88px;
 }
 
 .chat > .form-error {
@@ -823,4 +836,14 @@ textarea[aria-invalid="true"] {
   #theme-label {
     display: none;
   }
+}
+
+.dropzone[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dropzone[aria-disabled="true"]:hover {
+  border-color: var(--border);
+  background: transparent;
 }
