@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import re
 import time
 import uuid
 from collections.abc import AsyncIterator
@@ -14,10 +13,11 @@ from fastapi import APIRouter, HTTPException, Response, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy import delete, func, select, update
 
+from app.chat_helpers import source_payload
 from app.deps import AppState, CurrentUser, Session, State, enforce, require_llm
 from app.llm import LlmError, LlmNotConfiguredError
 from app.models import ChatSession, Message
-from app.prompts import ChatMessage, RetrievedChunk, build_messages, session_title, snippet
+from app.prompts import ChatMessage, RetrievedChunk, build_messages, session_title
 from app.schemas import AskIn, MessageOut, SessionCreateIn, SessionDetailOut, SessionOut
 from app.sse import comment, format_event
 from app.vector_store import search
@@ -25,27 +25,6 @@ from app.vector_store import search
 log = logging.getLogger("app.chat")
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 MAX_SESSIONS_LISTED = 200
-_CITATION = re.compile(r"\[(\d{1,2})\]")
-
-
-def cited_numbers(answer: str) -> set[int]:
-    return {int(n) for n in _CITATION.findall(answer)}
-
-
-def source_payload(chunks: list[RetrievedChunk], answer: str) -> list[dict[str, Any]]:
-    cited = cited_numbers(answer)
-    return [
-        {
-            "n": i,
-            "document_id": c.document_id,
-            "title": c.title,
-            "heading": c.heading,
-            "snippet": snippet(c.content),
-            "score": c.score,
-            "cited": i in cited,
-        }
-        for i, c in enumerate(chunks, start=1)
-    ]
 
 
 async def _owned(db: Session, user_id: uuid.UUID, session_id: uuid.UUID) -> ChatSession:

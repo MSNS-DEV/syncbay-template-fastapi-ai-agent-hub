@@ -127,7 +127,9 @@ def chunk_sections(
 
     for section in sections:
         paragraphs = [p.strip() for p in _BLANK_LINES.split(section.text) if p.strip()]
-        pieces = [part for p in paragraphs for part in _split_long(p, max_chars - overlap_chars)]
+        pieces = [
+            part for p in paragraphs for part in _split_long(p, max_chars - overlap_chars - 2)
+        ]
         current: list[str] = []
         size = 0
         for piece in pieces:
