@@ -109,6 +109,7 @@ The UI is at `/` and the OpenAPI docs are at `/docs`.
 | `DB_POOL_SIZE` | `5` | Connection pool size |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warning` or `error` |
 | `SEED_DEMO_DATA` | `true` | Add a "Getting started" document to new accounts (only when an LLM is set) |
+| `ALLOW_REGISTRATION` | `true` | Set `false` to close sign-up once your team has accounts: every account spends your LLM budget |
 | `BRAND_NAME` / `BRAND_LOGO_URL` / `BRAND_PRIMARY` | `Syncbay` / empty / `#06b6d4` | Branding |
 | `PORT` | `8000` | Listen port |
 

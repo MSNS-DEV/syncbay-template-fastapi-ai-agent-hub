@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import logging
 import uuid
@@ -18,6 +19,9 @@ log = logging.getLogger("app.documents")
 router = APIRouter(prefix="/api/documents", tags=["documents"])
 READ_CHUNK = 64 * 1024
 MAX_DOCUMENTS_LISTED = 500
+# Text extraction runs in worker threads (off the event loop); at most two at once bounds
+# the memory a burst of uploads can take.
+_EXTRACT_SLOTS = asyncio.Semaphore(2)
 
 
 async def _read_capped(file: UploadFile, max_bytes: int) -> bytes:
@@ -55,7 +59,10 @@ async def upload_document(
     filename = clean_filename(file.filename or "")
     data = await _read_capped(file, s.max_upload_bytes)
     try:
-        extracted = extract(filename, data, max_bytes=s.max_upload_bytes)
+        async with _EXTRACT_SLOTS:
+            extracted = await asyncio.to_thread(
+                extract, filename, data, max_bytes=s.max_upload_bytes
+            )
     except ExtractionError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from None
     document = Document(

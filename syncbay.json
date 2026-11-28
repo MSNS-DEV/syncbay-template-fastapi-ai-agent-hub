@@ -18,6 +18,7 @@
     { "key": "EMBED_BASE_URL", "description": "Optional separate provider for embeddings (e.g. when chatting through Groq)" },
     { "key": "EMBED_API_KEY", "description": "API key for EMBED_BASE_URL", "secret": true },
     { "key": "TRUSTED_PROXY_HOPS", "description": "Reverse proxies that append to X-Forwarded-For (the Syncbay edge is 1)", "default": "1" },
+    { "key": "ALLOW_REGISTRATION", "description": "Let anyone sign up; set false once your team has accounts (every account spends your LLM budget)", "default": "true" },
     { "key": "SEED_DEMO_DATA", "description": "Give every new account a short Getting started document", "default": "true" },
     { "key": "BRAND_NAME", "description": "Name shown in the header", "default": "Syncbay" },
     { "key": "BRAND_LOGO_URL", "description": "Optional logo image URL shown in the header" },

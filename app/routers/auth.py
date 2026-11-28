@@ -62,6 +62,8 @@ def _issue(state: AppState, response: Response, user: User) -> AuthOut:
     dependencies=[Depends(limit_auth)],
 )
 async def register(data: RegisterIn, response: Response, state: State, db: Session) -> AuthOut:
+    if not state.settings.allow_registration:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Registration is closed on this hub")
     user = User(
         id=uuid.uuid4(),
         email=data.email,

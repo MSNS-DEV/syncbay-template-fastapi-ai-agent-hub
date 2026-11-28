@@ -309,3 +309,14 @@ async def test_seed_document_and_dimension_change_reindexes():
         assert dims == 128
         assert stored == 128
         assert "hnsw" in index
+
+
+async def test_registration_can_be_closed(database):
+    async with running(make_settings(database, allow_registration=False)) as (_, client):
+        reg = await client.post(
+            "/api/auth/register", json={"email": "closed@example.com", "password": PASSWORD}
+        )
+        assert reg.status_code == 403
+        assert "closed" in reg.json()["detail"]
+        assert "session" not in client.cookies
+

@@ -1,6 +1,6 @@
 import pytest
 
-from app.extract import ExtractionError, clean_filename, extract, kind_for, title_from
+from app.extract import ExtractionError, _pdf_text, clean_filename, extract, kind_for, title_from
 from tests.pdf_util import make_pdf
 
 MB = 1024 * 1024
@@ -61,3 +61,17 @@ def test_pdf_pages_are_separated_by_form_feeds():
 def test_pdf_without_text_layer():
     with pytest.raises(ExtractionError, match="scanned"):
         extract("x.pdf", make_pdf([[]]), max_bytes=MB)
+
+
+def test_pdf_text_is_capped_in_characters():
+    pdf = make_pdf([["A" * 80] * 40] * 5)  # ~16 000 characters from a few KB
+    assert len(_pdf_text(pdf, max_chars=MB)) > 10_000
+    with pytest.raises(ExtractionError, match="more than 1,000 characters"):
+        _pdf_text(pdf, max_chars=1000)
+
+
+def test_pdf_extraction_has_a_time_budget():
+    ticks = iter(range(100))
+    pdf = make_pdf([["page"]] * 5)
+    with pytest.raises(ExtractionError, match="too long"):
+        _pdf_text(pdf, max_chars=MB, time_budget=2.5, clock=lambda: float(next(ticks)))

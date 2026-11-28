@@ -84,6 +84,9 @@ class Settings(BaseSettings):
     trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
     db_pool_size: int = Field(default=5, ge=1, le=50)
     seed_demo_data: bool = True
+    # False closes sign-up (existing accounts keep working), so strangers who find the URL
+    # cannot create accounts and spend the LLM_API_KEY budget.
+    allow_registration: bool = True
 
     brand_name: str = Field(default="Syncbay", min_length=1, max_length=60)
     brand_logo_url: str = ""

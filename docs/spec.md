@@ -100,7 +100,8 @@ accepts any non-empty value), `LLM_CHAT_MODEL` (`gpt-4o-mini`), `LLM_EMBED_MODEL
 `CHUNK_OVERLAP_TOKENS` (100), `MAX_UPLOAD_MB` (5), `HISTORY_TURNS` (6),
 `RATE_LIMIT_AUTH_PER_MINUTE` (10), `RATE_LIMIT_CHAT_PER_MINUTE` (20),
 `RATE_LIMIT_UPLOAD_PER_MINUTE` (10), `SESSION_TTL_HOURS` (24), `COOKIE_SECURE` (true),
-`TRUSTED_PROXY_HOPS` (0), `DB_POOL_SIZE` (5), `LOG_LEVEL` (info), `SEED_DEMO_DATA` (true: new
+`TRUSTED_PROXY_HOPS` (0), `DB_POOL_SIZE` (5), `LOG_LEVEL` (info), `ALLOW_REGISTRATION` (true;
+false answers 403 on register), `SEED_DEMO_DATA` (true: new
 accounts get a short "Getting started" document, ingested only when the LLM is configured),
 `BRAND_NAME`, `BRAND_LOGO_URL`, `BRAND_PRIMARY`, `PORT` (8000).
 
