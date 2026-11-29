@@ -3,7 +3,13 @@
 Chat with your documents: upload Markdown, text or PDF files and get streamed answers that cite
 their sources, from any OpenAI-compatible model, with PostgreSQL + pgvector as the only service.
 
-![Chat with streamed, cited answers](docs/screenshots/chat.png)
+[![CI](https://github.com/MSNS-DEV/syncbay-template-fastapi-ai-agent-hub/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MSNS-DEV/syncbay-template-fastapi-ai-agent-hub/actions/workflows/ci.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/MSNS-DEV/syncbay-template-fastapi-ai-agent-hub)](https://github.com/MSNS-DEV/syncbay-template-fastapi-ai-agent-hub/releases)
+[![GitHub stars](https://img.shields.io/github/stars/MSNS-DEV/syncbay-template-fastapi-ai-agent-hub?style=flat)](https://github.com/MSNS-DEV/syncbay-template-fastapi-ai-agent-hub/stargazers)
+[![Discussions](https://img.shields.io/github/discussions/MSNS-DEV/syncbay-template-fastapi-ai-agent-hub)](https://github.com/MSNS-DEV/syncbay-template-fastapi-ai-agent-hub/discussions)
+
+![Home page in light mode](docs/screenshots/home-light.png)
 
 [![Deploy to Syncbay](https://syncbay.app/button.svg)](https://syncbay.app/new?template=MSNS-DEV/syncbay-template-fastapi-ai-agent-hub)
 
@@ -31,6 +37,10 @@ their sources, from any OpenAI-compatible model, with PostgreSQL + pgvector as t
 - **Small and self-contained.** A 134 MB image with about 71 MB idle RAM. Includes rate limits,
   JSON logs (sizes and ids only, never document text or prompts), graceful shutdown,
   migrations at start-up, dark mode and branding.
+
+| Streamed answer with cited sources | Dark mode |
+| --- | --- |
+| ![Chat with streamed, cited answers](docs/screenshots/chat.png) | ![Chat in dark mode](docs/screenshots/chat-dark.png) |
 
 ## Quick start
 
@@ -163,12 +173,33 @@ docker compose -p tpl-fastapi-ai-agent-hub -f compose.yaml -f compose.test.yaml 
 The stub exists only in `tests/` and is never part of the image. In production the app always
 talks to a real provider.
 
+## Measured footprint
+
+Measured on 2026-11-28 with Docker 29 on Linux; the raw numbers are in [`docs/metrics.json`](docs/metrics.json). Your hardware will give different numbers.
+
+| Metric | Value |
+| --- | --- |
+| Image size (`docker image inspect`) | 133.7 MB |
+| Unpacked filesystem | 90.9 MB |
+| Idle memory, app container | 70.6 MB |
+| Cold start until `/health` answers 200 | 4,285 ms (4.3 s) |
+| Base images | `python:3.12-alpine3.22`, `pgvector/pgvector:pg16` |
+
+Image size is `docker image inspect --format '{{.Size}}'` divided by 10⁶. Idle memory is `docker stats --no-stream` for the app container after the stack is healthy, five requests and 60 s of idle time. Cold start is the time from `docker compose up -d app`, with the database services already healthy, until `/health` answers 200. imageSizeMB is `docker image inspect .Size`, which on Docker 29's containerd image store counts the compressed layers plus the unpacked snapshot; unpackedSizeMB is the unpacked root filesystem (`du -sxb /` in the image). idleMemMB is MiB from `docker stats` after 5 requests and 60 s idle (no LLM key). coldStartMs includes the first migration on an empty database.
+
 ## Deploy on Syncbay
 
 Click **Deploy to Syncbay** above. Syncbay provisions PostgreSQL with the `vector` extension
 (`DATABASE_URL`), generates `JWT_SECRET` and asks for `LLM_API_KEY`. Set `LLM_BASE_URL` and the
 model names for a provider other than OpenAI. The app listens on port 8000 and Syncbay checks
 `/health`.
+
+## Community
+
+- **Questions and ideas:** [Discussions](https://github.com/MSNS-DEV/syncbay-template-fastapi-ai-agent-hub/discussions). Ask in Q&A, and share what you built in Show and tell.
+- **Bugs and feature requests:** [open an issue](https://github.com/MSNS-DEV/syncbay-template-fastapi-ai-agent-hub/issues/new/choose). New here? Try a [good first issue](https://github.com/MSNS-DEV/syncbay-template-fastapi-ai-agent-hub/labels/good%20first%20issue).
+- **Contributing:** read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+- **Security:** report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
 ## Licence
 
