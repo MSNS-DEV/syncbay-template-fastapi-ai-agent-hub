@@ -319,4 +319,3 @@ async def test_registration_can_be_closed(database):
         assert reg.status_code == 403
         assert "closed" in reg.json()["detail"]
         assert "session" not in client.cookies
-
